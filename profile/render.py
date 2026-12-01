@@ -220,18 +220,15 @@ def header(d):
         s+=f'<rect class="tile" style="--dx:{dx}px;--dy:{dy}px;--r:{rot}deg;animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" width="10.2" height="10.2" rx="1" fill="rgb({r},{g},{b})" clip-path="url(#avatar)"/>'
     name_px=min(70,720/max(.1,measure(d['name'],weight=800)))
     s+=f'<rect x="135" y="71" width="270" height="270" fill="url(#shine)" class="sweep" clip-path="url(#avatar)"/><circle cx="383" cy="304" r="14" fill="#8FD694" stroke="#0F1012" stroke-width="5"/><text x="520" y="143" class="num" style="font-size:{name_px:.1f}px" font-weight="800">{esc(d["name"])}</text>'
-    # Role rotator uses native SMIL; lines cross-fade.
-    for i,role in enumerate(ROLES):
-        dur=len(ROLES)*3; begin=i*3
-        op="1" if STATIC and i==0 else "0"
-        # Give each role a disjoint 3-second slot in the 12-second cycle.
-        # The earlier long hold overlapped the next role for several seconds.
-        anim="" if STATIC else f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.02;.23;.25;1" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>'
-        primary="role-primary" if i==0 else ""
-        s+=f'<text class="{primary}" x="522" y="179" font-family="Fragment Mono,monospace" font-size="18" fill="#FF8A3D" opacity="{op}">{esc(role)}{anim}</text>'
-    s+='<rect x="522" y="164" width="10" height="21" fill="#FF8A3D" class="blink"/>'
+    # Keep the identity line visible at every animation frame. GitHub's image
+    # renderer can capture several SMIL role frames at once, so the four
+    # secondary roles occupy their own fixed positions instead of stacking.
+    s+='<text x="522" y="181" font-family="Bricolage Grotesque,sans-serif" font-size="26" font-weight="700" fill="#FF8A3D">Cybersecurity Analyst</text>'
+    s+='<rect x="799" y="158" width="11" height="26" fill="#FF8A3D" class="blink"/>'
+    for x,role in zip((522,700,897,1093),("SOC &amp; threat hunting","AI + RAG security","Network defense","VAPT &amp; SIEM")):
+        s+=f'<text x="{x}" y="207" font-family="Fragment Mono,monospace" font-size="12" fill="#A29C94">{role}</text>'
     for i,(label,textv) in enumerate([("⌖",LOCATION),("▦",COLLEGE),("↗",LEARNING)]):
-        y=225+i*31;s+=f'<text x="524" y="{y}" fill="#FFD45C" font-size="17">{label}</text><text x="553" y="{y}" class="body">{esc(textv)}</text>'
+        y=247+i*28;s+=f'<text x="524" y="{y}" fill="#FFD45C" font-size="17">{label}</text><text x="553" y="{y}" class="body">{esc(textv)}</text>'
     vals=[("FOLLOWERS",d['followers'],"#FF8A3D"),("STARS",d['stars'],"#FFD45C"),("REPOS",d['public_repos'],"#8FD694"),("YEAR CONTRIBUTIONS",d['contributions'],"#FF9EB1")]
     for i,(la,v,col) in enumerate(vals):
         x=522+i*178;s+=f'<text x="{x}" y="344" font-family="Fragment Mono,monospace" font-size="13" fill="{col}">{esc(la)}</text><text x="{x}" y="374" class="num" font-size="27">{v:,}</text>'
