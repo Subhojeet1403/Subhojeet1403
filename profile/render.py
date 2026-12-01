@@ -224,7 +224,9 @@ def header(d):
     for i,role in enumerate(ROLES):
         dur=len(ROLES)*3; begin=i*3
         op="1" if STATIC and i==0 else "0"
-        anim="" if STATIC else f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.65;1" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>'
+        # Give each role a disjoint 3-second slot in the 12-second cycle.
+        # The earlier long hold overlapped the next role for several seconds.
+        anim="" if STATIC else f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.02;.23;.25;1" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>'
         primary="role-primary" if i==0 else ""
         s+=f'<text class="{primary}" x="522" y="179" font-family="Fragment Mono,monospace" font-size="18" fill="#FF8A3D" opacity="{op}">{esc(role)}{anim}</text>'
     s+='<rect x="522" y="164" width="10" height="21" fill="#FF8A3D" class="blink"/>'
@@ -258,9 +260,10 @@ def about(d):
         if line:lines.append(line)
         qx,qy=42,y; ax,ay=665,y
         s+=f'<g class="question" style="animation-delay:{delay}s"><rect x="{qx}" y="{qy}" width="570" height="54" rx="15" fill="#24272b"/><text x="{qx+18}" y="{qy+32}" class="body" font-size="15">{esc(q)}</text></g>'
-        s+=f'<rect x="{ax}" y="{ay}" width="570" height="54" rx="15" fill="#FF8A3D"/>'
-        s+=f'<g class="chat-dots" style="animation-delay:{delay}s">{''.join(f'<circle cx="{ax+271+j*14}" cy="{ay+28}" r="4" fill="#211b16"><animate attributeName="cy" values="{ay+28};{ay+23};{ay+28}" dur=".55s" begin="{j*.13}s" repeatCount="indefinite"/></circle>' for j in range(3))}</g>'
-        s+=f'<g class="chat-answer" style="animation-delay:{delay}s"><text x="{ax+18}" y="{ay+22}" font-family="Bricolage Grotesque,sans-serif" font-size="14" fill="#211b16">{esc(lines[0][:60])}</text>{f'<text x="{ax+18}" y="{ay+41}" font-family="Bricolage Grotesque,sans-serif" font-size="14" fill="#211b16">{esc(lines[1])}</text>' if len(lines)>1 else ""}</g>'
+        # Keep the bubble fill attached to its content so staggered timing never
+        # leaves an empty orange slab visible before the typing indicator.
+        s+=f'<g class="chat-dots" style="animation-delay:{delay}s"><rect x="{ax}" y="{ay}" width="570" height="54" rx="15" fill="#FF8A3D"/>{''.join(f'<circle cx="{ax+271+j*14}" cy="{ay+28}" r="4" fill="#211b16"><animate attributeName="cy" values="{ay+28};{ay+23};{ay+28}" dur=".55s" begin="{j*.13}s" repeatCount="indefinite"/></circle>' for j in range(3))}</g>'
+        s+=f'<g class="chat-answer" style="animation-delay:{delay}s"><rect x="{ax}" y="{ay}" width="570" height="54" rx="15" fill="#FF8A3D"/><text x="{ax+18}" y="{ay+22}" font-family="Bricolage Grotesque,sans-serif" font-size="14" fill="#211b16">{esc(lines[0][:60])}</text>{f'<text x="{ax+18}" y="{ay+41}" font-family="Bricolage Grotesque,sans-serif" font-size="14" fill="#211b16">{esc(lines[1])}</text>' if len(lines)>1 else ""}</g>'
     finish("02-about.svg",s,h=440,title="About Subhojeet")
 
 def tech(d):
